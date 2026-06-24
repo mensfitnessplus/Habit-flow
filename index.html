@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>HabitFlow</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FF7E67">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body data-theme="amoled">
+    <!-- Main Content Container -->
+    <main id="app-content">
+        
+        <!-- TODAY TAB -->
+        <section id="tab-today" class="tab-content active">
+            <header>
+                <h1>Today</h1>
+                <div class="header-date" id="today-date-display"></div>
+            </header>
+            <div class="dashboard-summary">
+                <div class="summary-ring">
+                    <svg viewBox="0 0 36 36" class="circular-chart primary">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <path class="circle" id="today-progress-ring" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <text x="18" y="20.35" class="percentage" id="today-progress-text">0%</text>
+                    </svg>
+                </div>
+                <div class="summary-stats">
+                    <div class="stat-box">
+                        <span class="stat-value" id="today-completed">0/0</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                </div>
+            </div>
+            <div id="today-habits-list" class="habits-container">
+                <!-- Habit cards injected here -->
+            </div>
+        </section>
+
+        <!-- CALENDAR TAB -->
+        <section id="tab-calendar" class="tab-content">
+            <header>
+                <h1>Calendar</h1>
+            </header>
+            <div class="card calendar-card">
+                <div class="calendar-header">
+                    <button id="cal-prev" class="icon-btn">&lt;</button>
+                    <h3 id="cal-month-year"></h3>
+                    <button id="cal-next" class="icon-btn">&gt;</button>
+                </div>
+                <div class="calendar-grid-header">
+                    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                </div>
+                <div id="calendar-grid" class="calendar-grid"></div>
+            </div>
+            <div id="calendar-day-details" class="day-details card">
+                <h3>Select a day</h3>
+                <div id="day-details-list"></div>
+            </div>
+        </section>
+
+        <!-- ANALYTICS TAB -->
+        <section id="tab-analytics" class="tab-content">
+            <header>
+                <h1>Analytics</h1>
+            </header>
+            
+            <div class="card">
+                <h3>Consistency Heatmap</h3>
+                <div class="heatmap-container-wrapper">
+                    <div class="heatmap-container" id="analytics-heatmap"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Completion Trend (30 Days)</h3>
+                <canvas id="trendChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h3>Category Balance</h3>
+                <canvas id="radarChart"></canvas>
+            </div>
+            
+            <div class="card">
+                <h3>Distribution</h3>
+                <canvas id="doughnutChart"></canvas>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <h4>Current Streak</h4>
+                    <div class="stat-huge" id="stat-current-streak">0</div>
+                </div>
+                <div class="card stat-card">
+                    <h4>Longest Streak</h4>
+                    <div class="stat-huge" id="stat-longest-streak">0</div>
+                </div>
+                <div class="card stat-card">
+                    <h4>Total Logs</h4>
+                    <div class="stat-huge" id="stat-total-logs">0</div>
+                </div>
+                <div class="card stat-card">
+                    <h4>Completion Rate</h4>
+                    <div class="stat-huge" id="stat-completion-rate">0%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HABITS TAB -->
+        <section id="tab-habits" class="tab-content">
+            <header>
+                <h1>My Habits</h1>
+                <button id="btn-show-add-habit" class="primary-btn">+ New Habit</button>
+            </header>
+            <div id="manage-habits-list" class="habits-list">
+                <!-- Managed habits injected here -->
+            </div>
+        </section>
+
+        <!-- SETTINGS TAB -->
+        <section id="tab-settings" class="tab-content">
+            <header>
+                <h1>Settings</h1>
+            </header>
+            <div class="settings-group">
+                <h3>Appearance</h3>
+                <div class="setting-item">
+                    <span>Theme</span>
+                    <select id="theme-selector">
+                        <option value="light">Light</option>
+                        <option value="amoled" selected>AMOLED (Black)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="settings-group">
+                <h3>Data & Backup</h3>
+                <div class="setting-item" id="btn-export">
+                    <span>Export Data (JSON)</span>
+                    <span class="icon">&#8681;</span>
+                </div>
+                <div class="setting-item">
+                    <span>Import Data</span>
+                    <input type="file" id="import-file" accept=".json" style="display:none">
+                    <label for="import-file" class="icon" style="cursor:pointer">&#8679;</label>
+                </div>
+                <div class="setting-item danger" id="btn-reset-data">
+                    <span>Reset All Data</span>
+                    <span class="icon">&#9888;</span>
+                </div>
+            </div>
+            <div class="settings-group">
+                <h3>About</h3>
+                <div class="setting-item">
+                    <span>Version</span>
+                    <span>1.0.0</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav id="bottom-nav">
+        <button class="nav-btn active" data-target="tab-today">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Today</span>
+        </button>
+        <button class="nav-btn" data-target="tab-calendar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>Calendar</span>
+        </button>
+        <button class="nav-btn" data-target="tab-analytics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            <span>Analytics</span>
+        </button>
+        <button class="nav-btn" data-target="tab-habits">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            <span>Habits</span>
+        </button>
+        <button class="nav-btn" data-target="tab-settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span>Settings</span>
+        </button>
+    </nav>
+
+    <!-- ADD/EDIT HABIT MODAL -->
+    <div id="modal-habit" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-habit-title">New Habit</h2>
+            <form id="form-habit">
+                <input type="hidden" id="habit-id">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="habit-name" required placeholder="e.g. Read 10 Pages">
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="habit-type">
+                        <option value="binary">Completed / Not Completed</option>
+                        <option value="duration">Duration (Minutes)</option>
+                        <option value="counter">Counter (e.g. Pushups)</option>
+                        <option value="numeric">Numeric (e.g. Weight, Water)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="habit-category">
+                        <option value="Fitness">Fitness</option>
+                        <option value="Study">Study</option>
+                        <option value="Mindfulness">Mindfulness</option>
+                        <option value="Reading">Reading</option>
+                        <option value="Health">Health</option>
+                        <option value="Custom">Custom</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Daily Target (optional)</label>
+                    <input type="number" id="habit-target" placeholder="e.g. 30">
+                </div>
+                <div class="form-group color-picker">
+                    <label>Color</label>
+                    <input type="color" id="habit-color" value="#FF7E67">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal('modal-habit')">Cancel</button>
+                    <button type="submit" class="primary-btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- LOG VALUE MODAL (For Duration/Counter/Numeric) -->
+    <div id="modal-log" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-log-title">Log Habit</h2>
+            <div class="form-group">
+                <label id="modal-log-label">Value</label>
+                <input type="number" id="log-value" step="any" required>
+            </div>
+            <div class="form-group">
+                <label>Note (Optional)</label>
+                <textarea id="log-note" rows="2" placeholder="How did it go?"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModal('modal-log')">Cancel</button>
+                <button type="button" id="btn-save-log" class="primary-btn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTE MODAL (For Binary) -->
+    <div id="modal-note" class="modal">
+        <div class="modal-content">
+            <h2>Add Note</h2>
+            <div class="form-group">
+                <textarea id="binary-note" rows="3" placeholder="Thoughts for today..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModal('modal-note')">Cancel</button>
+                <button type="button" id="btn-save-note" class="primary-btn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/db.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
